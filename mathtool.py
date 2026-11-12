@@ -1,14 +1,51 @@
-
 import math
 import sys
-from calc import equation, stats, series, integration
+import time
+from calc import equation, stats, series, integration, arrays, sorting
 from cli import построить_разборщик
 
 
+def прочитать_массив(input_file):
+    if input_file is not None:
+        with open(input_file, encoding="utf-8-sig") as handle:
+            текст = handle.read()
+    else:
+        строки = []
+
+        while True:
+            try:
+                строка = input()
+            except EOFError:
+                break
+
+            if not строка.strip():
+                break
+
+            строки.append(строка)
+
+        текст = " ".join(строки)
+
+    числа = []
+
+    for слово in текст.replace(",", " ").split():
+        try:
+            числа.append(int(слово))
+        except ValueError:
+            raise ValueError(f"{слово} не является целым числом")
+
+    arrays.check_array(числа)
+    return числа
+
+
+def записать_массив(values, output_file):
+    with open(output_file, "w", encoding="utf-8") as handle:
+        handle.write(" ".join(map(str, values)) + "\n")
+
+
 def обработать_solve(args):
-    # заданы либо все три, либо ни одного
-    if (args.a is not None or args.b is not None or args.c is not None) and \
-       (args.a is None or args.b is None or args.c is None):
+    if (args.a is not None or args.b is not None or args.c is not None) and (
+        args.a is None or args.b is None or args.c is None
+    ):
         print("ОШИБКА: укажите все три коэффициента либо ни одного", file=sys.stderr)
         return 1
 
@@ -54,22 +91,28 @@ def обработать_solve(args):
 
 def прочитать_числа(источник):
     числа = []
+
     for строка in источник:
         for слово in строка.split():
             try:
                 значение = float(слово)
             except ValueError:
                 raise ValueError(f"{слово} не является числом")
+
             if not math.isfinite(значение):
                 raise ValueError(f"{слово} не является конечным числом")
+
             if abs(значение) > stats.MAX_ABS:
                 raise ValueError(f"значение {значение} вне допустимого диапазона")
+
             числа.append(значение)
 
     if len(числа) == 0:
         raise ValueError("последовательность пуста")
+
     if len(числа) > stats.MAX_COUNT:
         raise ValueError(f"количество чисел превышает {stats.MAX_COUNT}")
+
     return числа
 
 
@@ -79,15 +122,13 @@ def обработать_stats(args):
             with open(args.input, encoding="utf-8-sig") as handle:
                 числа = прочитать_числа(handle)
         else:
-            числа=[]
+            числа = []
             while True:
-            # числа = прочитать_числа(sys.stdin)
-                a=input()
-                if len(a)==0 :
+                a = input()
+                if len(a) == 0:
                     break
                 for i in a.split():
                     числа.append(int(i))
-                pass
 
     except OSError:
         print("ОШИБКА: файл не открывается", file=sys.stderr)
@@ -145,7 +186,6 @@ def обработать_integrate(args):
     b = args.to
     шагов = args.steps
 
-    # проверка параметров — до начала расчёта
     if not (math.isfinite(a) and math.isfinite(b)):
         print("ОШИБКА: пределы должны быть конечными числами", file=sys.stderr)
         return 1
@@ -172,6 +212,99 @@ def обработать_integrate(args):
     return 0
 
 
+def обработать_fill(args):
+    try:
+        arrays.check_fill(args.count, args.low, args.high)
+
+        values = arrays.generate_array(args.count, args.low, args.high, args.seed)
+
+        if args.output:
+            записать_массив(values, args.output)
+            print(f"Создано элементов: {len(values)}")
+            print(f"Файл: {args.output}")
+        else:
+            print(" ".join(map(str, values)))
+
+    except (ValueError, OSError) as error:
+        print("ОШИБКА:", error, file=sys.stderr)
+        return 1
+
+    return 0
+
+
+def measure(method, values, descending=False):
+    times = []
+    result = None
+
+    for _ in range(3):
+        test_values = values.copy()
+
+        start = time.perf_counter()
+        method(test_values, descending)
+        finish = time.perf_counter()
+
+        times.append(finish - start)
+        result = test_values
+
+    average = sum(times) / len(times)
+
+    print("Замеры времени:", file=sys.stderr)
+
+    for i, elapsed in enumerate(times, 1):
+        print(f"Запуск {i}: {elapsed:.6f} сек.", file=sys.stderr)
+
+    print(f"Среднее время: {average:.6f} сек.", file=sys.stderr)
+
+    return result, average
+
+
+def обработать_sort(args):
+    try:
+        values = прочитать_массив(args.input)
+
+        descending = args.order == "desc"
+        method = sorting.METHODS[args.method]
+
+        values, average = measure(method, values, descending)
+
+        if args.output:
+            записать_массив(values, args.output)
+            print("Массив успешно отсортирован")
+            print(f"Количество элементов: {len(values)}")
+            print(f"Файл: {args.output}")
+        else:
+            print(" ".join(map(str, values)))
+
+    except (ValueError, OSError) as error:
+        print("ОШИБКА:", error, file=sys.stderr)
+        return 1
+
+    return 0
+
+
+def обработать_search(args):
+    try:
+        if abs(args.value) > arrays.MAX_SEARCH:
+            raise ValueError("Искомое число вне допустимого диапазона")
+
+        values = прочитать_массив(args.input)
+        arrays.check_sorted(values)
+
+        index = arrays.binary_search(values, args.value)
+
+        if index is None:
+            print("Число не найдено", file=sys.stderr)
+            return 1
+
+        print(f"Индекс: {index + 1}")
+
+    except (ValueError, OSError) as error:
+        print("ОШИБКА:", error, file=sys.stderr)
+        return 1
+
+    return 0
+
+
 def main(argv=None):
     """Точка входа."""
     parser = построить_разборщик()
@@ -190,6 +323,13 @@ def main(argv=None):
             return обработать_series(args)
         if args.command == "integrate":
             return обработать_integrate(args)
+        if args.command == "fill":
+            return обработать_fill(args)
+        if args.command == "sort":
+            return обработать_sort(args)
+        if args.command == "search":
+            return обработать_search(args)
+
     except (ValueError, OSError) as error:
         print("ОШИБКА:", error, file=sys.stderr)
         return 1

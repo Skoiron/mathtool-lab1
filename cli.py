@@ -1,7 +1,8 @@
+
 """Разбор параметров командной строки."""
 
 import argparse
-from calc import series, integration
+from calc import series, integration, sorting
 
 
 def построить_разборщик():
@@ -30,10 +31,7 @@ def построить_разборщик():
         help="показатели последовательности чисел",
         allow_abbrev=False,
     )
-    stats_parser.add_argument(
-        "--input",
-        help="имя файла, из которого читаются числа",
-    )
+    stats_parser.add_argument("--input", help="имя файла, из которого читаются числа")
 
     # команда series
     series_parser = subparsers.add_parser(
@@ -82,5 +80,57 @@ def построить_разборщик():
         required=True,
         help="на сколько прямоугольников делится отрезок",
     )
+
+    # команда fill
+    fill_parser = subparsers.add_parser(
+        "fill",
+        help="создание массива случайных чисел",
+        allow_abbrev=False,
+    )
+    fill_parser.add_argument(
+        "-c", "--count",
+        type=int,
+        required=True,
+        help="количество чисел",
+    )
+    fill_parser.add_argument("--low", type=int, default=-100, help="нижняя граница")
+    fill_parser.add_argument("--high", type=int, default=100, help="верхняя граница")
+    fill_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+    fill_parser.add_argument("--output", help="файл для сохранения массива")
+
+    # команда sort
+    sort_parser = subparsers.add_parser(
+        "sort",
+        help="сортировка массива",
+        allow_abbrev=False,
+    )
+    sort_parser.add_argument(
+        "--method",
+        required=True,
+        choices=sorted(sorting.METHODS.keys()),
+        help="метод сортировки",
+    )
+    sort_parser.add_argument(
+        "--order",
+        choices=["asc", "desc"],
+        default="asc",
+        help="направление сортировки",
+    )
+    sort_parser.add_argument("--input", help="файл с исходным массивом")
+    sort_parser.add_argument("--output", help="файл для сохранения результата")
+
+    # команда search
+    search_parser = subparsers.add_parser(
+        "search",
+        help="двоичный поиск числа в массиве",
+        allow_abbrev=False,
+    )
+    search_parser.add_argument(
+        "-v", "--value",
+        type=int,
+        required=True,
+        help="искомое число",
+    )
+    search_parser.add_argument("--input", help="файл с отсортированным массивом")
 
     return parser
