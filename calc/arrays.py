@@ -1,12 +1,16 @@
+"""Массивы: константы, генерация, проверки, двоичный поиск, перемешивание."""
+
 import random
 
-Min_Value = -100
-Max_Value = 100
-Max_Count = 1000000
-Max_Search = 1000
+# Пределы из постановки задачи лабораторных работ № 3 и № 5
+MIN_VALUE = -100
+MAX_VALUE = 100
+MAX_COUNT = 1000000
+MAX_SEARCH = 1000
 
 
-def generate_array(count, low, high, seed=None):
+def generate_array(count, low=MIN_VALUE, high=MAX_VALUE, seed=None):
+    """Создаёт список из count случайных целых чисел от low до high включительно."""
     random.seed(seed)
     values = []
     for _ in range(count):
@@ -15,25 +19,33 @@ def generate_array(count, low, high, seed=None):
 
 
 def check_fill(count, low, high):
-    if not 1 <= count <= Max_Count:
-        raise ValueError("Некорректное количество элементов")
-    if not Min_Value <= low <= Max_Value:
-        raise ValueError("Некорректная нижняя граница")
-    if not Min_Value <= high <= Max_Value:
-        raise ValueError("Некорректная верхняя граница")
+    """Проверяет параметры команды fill."""
+    if not 1 <= count <= MAX_COUNT:
+        raise ValueError(f"количество элементов вне диапазона 1..{MAX_COUNT}")
+    if not MIN_VALUE <= low <= MAX_VALUE:
+        raise ValueError(f"нижняя граница вне диапазона {MIN_VALUE}..{MAX_VALUE}")
+    if not MIN_VALUE <= high <= MAX_VALUE:
+        raise ValueError(f"верхняя граница вне диапазона {MIN_VALUE}..{MAX_VALUE}")
     if low > high:
-        raise ValueError("Нижняя граница больше верхней")
+        raise ValueError("нижняя граница больше верхней")
 
 
 def check_array(values):
-    if not 1 <= len(values) <= Max_Count:
-        raise ValueError("Некорректное количество элементов")
+    """Проверяет количество и диапазон значений готового массива."""
+    if not 1 <= len(values) <= MAX_COUNT:
+        raise ValueError(f"количество элементов вне диапазона 1..{MAX_COUNT}")
     for value in values:
-        if not Min_Value <= value <= Max_Value:
-            raise ValueError("Число выходит за допустимые границы")
+        if not MIN_VALUE <= value <= MAX_VALUE:
+            raise ValueError(
+                f"значение {value} вне диапазона {MIN_VALUE}..{MAX_VALUE}"
+            )
 
 
 def binary_search(values, target):
+    """Двоичный поиск в массиве, упорядоченном по возрастанию.
+
+    Возвращает индекс найденного элемента (с нуля) или None.
+    """
     left = 0
     right = len(values) - 1
     while left <= right:
@@ -49,6 +61,20 @@ def binary_search(values, target):
 
 
 def check_sorted(values):
+    """Проверяет, что массив упорядочен по возрастанию."""
     for i in range(1, len(values)):
         if values[i] < values[i - 1]:
-            raise ValueError("Массив не отсортирован")
+            raise ValueError("массив не упорядочен по возрастанию")
+
+
+def shuffle(values, seed=None):
+    """Перемешивание Фишера–Йетса.
+
+    Изменяет переданный список на месте и возвращает None.
+    Для каждой позиции i выбирается случайный индекс j из ещё не
+    закреплённой части 0..i, после чего элементы меняются местами.
+    """
+    rng = random.Random(seed)
+    for i in range(len(values) - 1, 0, -1):
+        j = rng.randint(0, i)
+        values[i], values[j] = values[j], values[i]

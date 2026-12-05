@@ -1,15 +1,14 @@
-
 """Разбор параметров командной строки."""
 
 import argparse
-from calc import series, integration, sorting
+from calc import arrays, series, integration, sorting
 
 
 def построить_разборщик():
     """Создаёт разборщик и возвращает его."""
     parser = argparse.ArgumentParser(
         prog="mathtool",
-        description="mathtool — расчёты над уравнениями и числовыми последовательностями",
+        description="mathtool — расчёты над уравнениями, рядами и массивами",
         allow_abbrev=False,
     )
 
@@ -91,12 +90,27 @@ def построить_разборщик():
         "-c", "--count",
         type=int,
         required=True,
-        help="количество чисел",
+        help="количество элементов, от 1 до 1000000",
     )
-    fill_parser.add_argument("--low", type=int, default=-100, help="нижняя граница")
-    fill_parser.add_argument("--high", type=int, default=100, help="верхняя граница")
+    fill_parser.add_argument(
+        "--min",
+        dest="low",
+        type=int,
+        default=arrays.MIN_VALUE,
+        help=f"нижняя граница значений, по умолчанию {arrays.MIN_VALUE}",
+    )
+    fill_parser.add_argument(
+        "--max",
+        dest="high",
+        type=int,
+        default=arrays.MAX_VALUE,
+        help=f"верхняя граница значений, по умолчанию {arrays.MAX_VALUE}",
+    )
     fill_parser.add_argument("--seed", type=int, help="начальное значение генератора")
-    fill_parser.add_argument("--output", help="файл для сохранения массива")
+    fill_parser.add_argument(
+        "-o", "--output",
+        help="файл для созданного массива; без него вывод на экран",
+    )
 
     # команда sort
     sort_parser = subparsers.add_parser(
@@ -105,7 +119,7 @@ def построить_разборщик():
         allow_abbrev=False,
     )
     sort_parser.add_argument(
-        "--method",
+        "-m", "--method",
         required=True,
         choices=sorted(sorting.METHODS.keys()),
         help="метод сортировки",
@@ -114,23 +128,66 @@ def построить_разборщик():
         "--order",
         choices=["asc", "desc"],
         default="asc",
-        help="направление сортировки",
+        help="направление сортировки: asc — по возрастанию, desc — по убыванию",
     )
-    sort_parser.add_argument("--input", help="файл с исходным массивом")
-    sort_parser.add_argument("--output", help="файл для сохранения результата")
+    sort_parser.add_argument(
+        "-i", "--input",
+        help="файл с исходным массивом; без него ввод с клавиатуры",
+    )
+    sort_parser.add_argument(
+        "-o", "--output",
+        help="файл для отсортированного массива; без него вывод на экран",
+    )
 
     # команда search
     search_parser = subparsers.add_parser(
         "search",
-        help="двоичный поиск числа в массиве",
+        help="двоичный поиск числа в массиве по возрастанию",
         allow_abbrev=False,
     )
     search_parser.add_argument(
         "-v", "--value",
         type=int,
         required=True,
-        help="искомое число",
+        help="искомое целое число, модуль не больше 1000",
     )
-    search_parser.add_argument("--input", help="файл с отсортированным массивом")
+    search_parser.add_argument(
+        "-i", "--input",
+        help="файл с массивом по возрастанию; без него ввод с клавиатуры",
+    )
+
+    # команда select
+    select_parser = subparsers.add_parser(
+        "select",
+        help="поиск k-й порядковой статистики без полной сортировки",
+        allow_abbrev=False,
+    )
+    select_parser.add_argument(
+        "-k", "--rank",
+        type=int,
+        required=True,
+        help="номер статистики, от 1 до длины массива",
+    )
+    select_parser.add_argument(
+        "-i", "--input",
+        help="файл с исходным массивом; без него ввод с клавиатуры",
+    )
+    select_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+
+    # команда shuffle
+    shuffle_parser = subparsers.add_parser(
+        "shuffle",
+        help="перемешивание массива",
+        allow_abbrev=False,
+    )
+    shuffle_parser.add_argument(
+        "-i", "--input",
+        help="файл с исходным массивом; без него ввод с клавиатуры",
+    )
+    shuffle_parser.add_argument("--seed", type=int, help="начальное значение генератора")
+    shuffle_parser.add_argument(
+        "-o", "--output",
+        help="файл для перемешанного массива; без него вывод на экран",
+    )
 
     return parser
