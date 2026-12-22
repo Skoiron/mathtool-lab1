@@ -1,5 +1,3 @@
-"""Модульные тесты перемешивания."""
-
 import unittest
 
 from calc.arrays import shuffle
@@ -29,7 +27,6 @@ class ShuffleTests(unittest.TestCase):
         self.assertEqual(values, [3, 3, 3, 3])
 
     def test_duplicates_count(self):
-        """Состав и число повторов сохраняются."""
         original = [1, 1, 2, 3, 3, 3, -4]
         values = original[:]
         shuffle(values, seed=7)
@@ -38,7 +35,6 @@ class ShuffleTests(unittest.TestCase):
         self.assertEqual(sorted(values), sorted(original))
 
     def test_reproducible(self):
-        """Две копии одного списка при одинаковом seed дают один результат."""
         original = [5, -2, 0, 9, 4, 4, -7, 1]
         first = original[:]
         second = original[:]
@@ -50,7 +46,6 @@ class ShuffleTests(unittest.TestCase):
         self.assertIsNone(shuffle([3, 1, 2], seed=None))
 
     def test_modifies_in_place(self):
-        """Функция меняет переданный список, а не создаёт новый."""
         values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         result = values
         shuffle(values, seed=3)

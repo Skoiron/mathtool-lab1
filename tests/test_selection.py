@@ -1,5 +1,3 @@
-"""Модульные тесты поиска k-й порядковой статистики."""
-
 import unittest
 
 from calc.selection import partition, statistic
@@ -7,7 +5,6 @@ from calc.selection import partition, statistic
 
 class StatisticTests(unittest.TestCase):
     def test_example_from_task(self):
-        """Массив 12 71 35 80 61 50 87 11 20: k = 1, 4, 9."""
         original = [12, 71, 35, 80, 61, 50, 87, 11, 20]
         self.assertEqual(statistic(original[:], 1, seed=1), 11)
         self.assertEqual(statistic(original[:], 4, seed=1), 35)
@@ -67,7 +64,6 @@ class StatisticTests(unittest.TestCase):
             statistic([1, 2, 3], True)
 
     def test_all_ranks(self):
-        """Все допустимые k на небольшом массиве с повторами."""
         original = [5, -1, 2, 2]
         expected = sorted(original)
         for k in range(1, len(original) + 1):
@@ -75,11 +71,9 @@ class StatisticTests(unittest.TestCase):
                 values = original[:]
                 result = statistic(values, k, seed=1)
                 self.assertEqual(result, expected[k - 1])
-                # состав списка сохраняется, порядок может измениться
                 self.assertEqual(sorted(values), expected)
 
     def test_all_ranks_several_seeds(self):
-        """Все допустимые k при нескольких значениях seed."""
         original = [8, 3, -2, 3, 0, 15]
         expected = sorted(original)
         for seed in (None, 0, 1, 42):
@@ -92,7 +86,6 @@ class StatisticTests(unittest.TestCase):
 
 class PartitionTests(unittest.TestCase):
     def test_pivot_position(self):
-        """Слева от позиции опорного значения не больше, справа — больше."""
         import random
 
         values = [5, 3, 8, 1, 9, 2, 7]

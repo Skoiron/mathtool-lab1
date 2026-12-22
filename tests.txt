@@ -658,3 +658,71 @@ selection.txt содержит: 12 71 35 80 61 50 87 11 20
 от компьютера, загрузки системы и версии Python. Обязательного
 порога в работе нет; проверяется соотношение методов и характер
 роста времени при увеличении n.
+
+# Лабораторная работа №4. Оптимальные алгоритмы сортировки
+
+## 1. Результаты замеров
+
+Среднее время выполнения сортировки (секунды):
+
+| Алгоритм | 1000 элементов | 3000 элементов | 10000 элементов |
+|---|---:|---:|---:|
+| Bubble | 0.024666 | 0.237171 | 3.235568 |
+| Selection | 0.016497 | 0.228265 | 1.996788 |
+| Insertion | 0.010434 | 0.144670 | 1.463952 |
+| Counting | 0.000062 | 0.000164 | 0.000551 |
+| Quick | 0.002683 | 0.008197 | 0.021407 |
+| Merge | 0.004030 | 0.013388 | 0.032421 |
+| Heap | 0.003926 | 0.015517 | 0.040962 |
+
+## 2. Команды запуска алгоритмов
+
+Запуск из папки проекта:
+
+**Сортировка по возрастанию:**
+
+```bash
+python mathtool.py sort --method bubble --input example.txt
+python mathtool.py sort --method selection --input example.txt
+python mathtool.py sort --method insertion --input example.txt
+python mathtool.py sort --method counting --input example.txt
+python mathtool.py sort --method quick --input example.txt
+python mathtool.py sort --method merge --input example.txt
+python mathtool.py sort --method heap --input example.txt
+```
+
+**Сортировка по убыванию:**
+
+```bash
+python mathtool.py sort --method bubble --order desc --input example.txt
+python mathtool.py sort --method selection --order desc --input example.txt
+python mathtool.py sort --method insertion --order desc --input example.txt
+python mathtool.py sort --method counting --order desc --input example.txt
+python mathtool.py sort --method quick --order desc --input example.txt
+python mathtool.py sort --method merge --order desc --input example.txt
+python mathtool.py sort --method heap --order desc --input example.txt
+```
+
+## 3. Обозначения команд
+
+- `python` — запуск интерпретатора Python.
+- `mathtool.py` — главный файл программы.
+- `sort` — команда сортировки.
+- `--method` — выбор алгоритма сортировки.
+- `bubble` — сортировка пузырьком.
+- `selection` — сортировка выбором.
+- `insertion` — сортировка вставками.
+- `counting` — сортировка подсчётом.
+- `quick` — быстрая сортировка.
+- `merge` — сортировка слиянием.
+- `heap` — пирамидальная сортировка.
+- `--input` — указание входного файла.
+- `example.txt` — файл с исходными числами.
+- `--order desc` — сортировка по убыванию.
+- `--order asc` — сортировка по возрастанию (по умолчанию).
+
+Важно: в нашей программе используется `--method`, а не короткий вариант `-m`.
+
+## 4. Вывод
+
+По результатам замеров самым быстрым алгоритмом оказался Counting Sort. Среди алгоритмов сравнения наиболее быстрым оказался Quick Sort. При увеличении количества элементов Bubble Sort, Selection Sort и Insertion Sort работают значительно медленнее, чем Quick Sort, Merge Sort и Heap Sort.

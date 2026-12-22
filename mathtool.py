@@ -5,14 +5,7 @@ from calc import equation, stats, series, integration, arrays, sorting, selectio
 from cli import построить_разборщик
 
 
-# ------------------------------------------------------------ чтение и запись
 def прочитать_массив(input_file):
-    """Читает массив целых чисел из файла или стандартного ввода.
-
-    Разделители — пробельные символы и запятые. Ввод с клавиатуры
-    завершается пустой строкой или концом потока. Общая функция для
-    команд sort, search, select и shuffle.
-    """
     if input_file is not None:
         with open(input_file, encoding="utf-8-sig") as handle:
             текст = handle.read()
@@ -51,16 +44,11 @@ def прочитать_массив(input_file):
 
 
 def записать_массив(values, output_file):
-    """Записывает массив в файл одной строкой через пробел."""
     with open(output_file, "w", encoding="utf-8") as handle:
         handle.write(" ".join(str(value) for value in values) + "\n")
 
 
 def вывести_массив(values, output_file):
-    """Выводит массив на экран или записывает в файл.
-
-    Возвращает True, если результат записан в файл.
-    """
     if output_file:
         записать_массив(values, output_file)
         print(f"Записано элементов: {len(values)} в файл {output_file}")
@@ -71,10 +59,6 @@ def вывести_массив(values, output_file):
 
 
 def измерить(название, операция, параметры):
-    """Выполняет операцию и выводит её время в поток ошибок.
-
-    Список параметров распаковывается при вызове операции.
-    """
     начало = time.perf_counter()
     результат = операция(*параметры)
     время = time.perf_counter() - начало
@@ -84,9 +68,7 @@ def измерить(название, операция, параметры):
     return результат
 
 
-# ------------------------------------------------------------------ обработчики
 def обработать_solve(args):
-    """Обработчик команды solve."""
     if (args.a is not None or args.b is not None or args.c is not None) and (
         args.a is None or args.b is None or args.c is None
     ):
@@ -130,7 +112,6 @@ def обработать_solve(args):
 
 
 def прочитать_числа(источник):
-    """Читает вещественные числа из файлового объекта."""
     числа = []
 
     for строка in источник:
@@ -158,7 +139,6 @@ def прочитать_числа(источник):
 
 
 def обработать_stats(args):
-    """Обработчик команды stats."""
     if args.input is not None:
         with open(args.input, encoding="utf-8-sig") as handle:
             числа = прочитать_числа(handle)
@@ -176,7 +156,6 @@ def обработать_stats(args):
 
 
 def обработать_series(args):
-    """Обработчик команды series."""
     слагаемое, формула = series.FORMULAS[args.func]
 
     if args.terms is not None:
@@ -198,7 +177,6 @@ def обработать_series(args):
 
 
 def обработать_integrate(args):
-    """Обработчик команды integrate."""
     F, формула, low, high, closed = integration.FUNCTIONS[args.func]
     a = args.start
     b = args.to
@@ -232,7 +210,6 @@ def обработать_integrate(args):
 
 
 def обработать_fill(args):
-    """Обработчик команды fill."""
     arrays.check_fill(args.count, args.low, args.high)
     values = arrays.generate_array(args.count, args.low, args.high, args.seed)
     вывести_массив(values, args.output)
@@ -240,7 +217,6 @@ def обработать_fill(args):
 
 
 def обработать_sort(args):
-    """Обработчик команды sort."""
     values = прочитать_массив(args.input)
     descending = args.order == "desc"
     метод = sorting.METHODS[args.method]
@@ -253,7 +229,6 @@ def обработать_sort(args):
 
 
 def обработать_search(args):
-    """Обработчик команды search."""
     if abs(args.value) > arrays.MAX_SEARCH:
         raise ValueError(f"искомое число вне диапазона ±{arrays.MAX_SEARCH}")
 
@@ -271,7 +246,6 @@ def обработать_search(args):
 
 
 def обработать_select(args):
-    """Обработчик команды select."""
     values = прочитать_массив(args.input)
     значение = selection.statistic(values, args.rank, args.seed)
     print(f"Значение порядковой статистики: {значение}")
@@ -279,7 +253,6 @@ def обработать_select(args):
 
 
 def обработать_shuffle(args):
-    """Обработчик команды shuffle."""
     values = прочитать_массив(args.input)
     arrays.shuffle(values, args.seed)
     вывести_массив(values, args.output)
@@ -287,7 +260,6 @@ def обработать_shuffle(args):
     return 0
 
 
-# таблица обработчиков команд
 HANDLERS = {
     "solve": обработать_solve,
     "stats": обработать_stats,
@@ -302,7 +274,6 @@ HANDLERS = {
 
 
 def main(argv=None):
-    """Точка входа."""
     parser = построить_разборщик()
     args = parser.parse_args(argv)
 

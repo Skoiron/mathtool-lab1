@@ -1,11 +1,8 @@
-"""Разбор параметров командной строки."""
-
 import argparse
 from calc import arrays, series, integration, sorting
 
 
 def построить_разборщик():
-    """Создаёт разборщик и возвращает его."""
     parser = argparse.ArgumentParser(
         prog="mathtool",
         description="mathtool — расчёты над уравнениями, рядами и массивами",

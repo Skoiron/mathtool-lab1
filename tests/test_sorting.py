@@ -1,5 +1,3 @@
-"""Модульные тесты сортировок."""
-
 import unittest
 
 from calc.sorting import METHODS
@@ -7,7 +5,6 @@ from calc.sorting import METHODS
 
 class SortingTests(unittest.TestCase):
     def check(self, original, descending=False):
-        """Проверяет все методы на одном наборе данных."""
         expected = sorted(original, reverse=descending)
         for name, method in METHODS.items():
             with self.subTest(method=name, descending=descending, data=original):

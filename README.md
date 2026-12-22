@@ -4,7 +4,8 @@
 «Разработка консольных приложений»: лабораторные работы № 1—5.
 
 Проект развивается в одном репозитории: каждая следующая работа добавляет
-команды, не меняя поведения предыдущих.
+команды, не меняя поведения предыдущих. Запускается одна общая программа,
+содержащая все пять работ.
 
 ## Требования
 
@@ -12,18 +13,37 @@
 - Git — для работы с репозиторием;
 - сторонние библиотеки не используются, только стандартная библиотека.
 
-## Команды
+## Быстрый старт
+
+Все команды выполняются из корня проекта — файлы данных открываются
+относительно текущего каталога.
+
+```powershell
+python mathtool.py --help
+```
+
+На Windows кодировка консоли может не совпадать с UTF-8, и русский текст
+выведется «кракозябрами». Перед запуском:
+
+```powershell
+$env:PYTHONIOENCODING="utf-8"
+[Console]::OutputEncoding=[System.Text.Encoding]::UTF8
+```
+
+---
+
+## Команды по лабораторным работам
 
 ### Работа № 1 — решение уравнения A·x² + B·x + C = 0
 
-```bash
+```powershell
 python mathtool.py solve                      # коэффициенты вводятся с клавиатуры
 python mathtool.py solve -a 1 -b -3 -c 2      # коэффициенты заданы параметрами
 ```
 
 ### Работа № 2 — показатели, ряды, интегрирование
 
-```bash
+```powershell
 python mathtool.py stats --input numbers.txt
 python mathtool.py series --func sqplus --terms 6
 python mathtool.py series --func sqplus --eps 0.0001
@@ -32,45 +52,47 @@ python mathtool.py integrate --func ratio --from 0 --to 20 --steps 1000
 
 ### Работа № 3 — массивы: генерация, сортировки, поиск
 
-```bash
+```powershell
 python mathtool.py fill -c 20 --min -10 --max 10 --seed 1 -o small.txt
-python mathtool.py sort -m counting -i small.txt -o sorted.txt
-python mathtool.py search -v 5 -i sorted.txt
+python mathtool.py sort -m counting -i small.txt -o result.txt
+python mathtool.py search -v 5 -i result.txt
 ```
 
 ### Работа № 4 — оптимальные сортировки
 
 Добавлены методы `quick` (быстрая сортировка Хоара), `merge` (слиянием) и
-`heap` (пирамидальная). Всего в команде `sort` доступно семь методов:
+`heap` (пирамидальная). Всего в команде `sort` доступно семь методов.
 
-```bash
+```powershell
 python mathtool.py sort -m quick -i example.txt
 python mathtool.py sort -m merge --order desc -i example.txt
-python mathtool.py sort -m heap -i example.txt -o sorted.txt
+python mathtool.py sort -m heap -i example.txt -o result.txt
 ```
 
-| Метод | Алгоритм | Сложность (среднее / худшее) |
-|---|---|---|
-| `bubble` | пузырьком | O(n²) / O(n²) |
-| `selection` | выбором | O(n²) / O(n²) |
-| `insertion` | вставками | O(n²) / O(n²) |
-| `counting` | подсчётом | O(n + k) / O(n + k) |
-| `quick` | быстрая Хоара | O(n log n) / O(n²) |
-| `merge` | слиянием | O(n log n) / O(n log n) |
-| `heap` | пирамидальная | O(n log n) / O(n log n) |
+| Метод | Алгоритм | Сложность (среднее / худшее) | Работа |
+|---|---|---|---|
+| `bubble` | пузырьком | O(n²) / O(n²) | № 3 |
+| `selection` | выбором | O(n²) / O(n²) | № 3 |
+| `insertion` | вставками | O(n²) / O(n²) | № 3 |
+| `counting` | подсчётом | O(n + k) / O(n + k) | № 3 |
+| `quick` | быстрая Хоара | O(n log n) / O(n²) | **№ 4** |
+| `merge` | слиянием | O(n log n) / O(n log n) | **№ 4** |
+| `heap` | пирамидальная | O(n log n) / O(n log n) | **№ 4** |
 
 ### Работа № 5 — порядковая статистика, перемешивание, модульные тесты
 
-```bash
+```powershell
 python mathtool.py select -k 4 -i selection.txt --seed 1
 python mathtool.py shuffle -i selection.txt --seed 1 -o shuffled.txt
 ```
 
 Модульные тесты:
 
-```bash
+```powershell
 python -m unittest discover -s tests -v
 ```
+
+---
 
 ## Структура проекта
 
@@ -79,25 +101,61 @@ mathtool.py            точка входа: обработчики коман�
 cli.py                 разбор параметров командной строки (argparse)
 calc/                  пакет с расчётной частью
     __init__.py        пустой файл, отмечает пакет
-    equation.py        решение уравнения
-    stats.py           показатели последовательности
-    series.py          суммы рядов
-    integration.py     численное интегрирование
-    arrays.py          константы, генерация, проверки, двоичный поиск, перемешивание
+    equation.py        решение уравнения                     (работа № 1)
+    stats.py           показатели последовательности         (работа № 2)
+    series.py          суммы рядов                           (работа № 2)
+    integration.py     численное интегрирование              (работа № 2)
+    arrays.py          константы, генерация, проверки,
+                       двоичный поиск (№ 3), shuffle (№ 5)
     sorting.py         семь сортировок и таблица METHODS
-    selection.py       разбиение Ломуто и поиск порядковой статистики
+                       (№ 3: bubble, selection, insertion, counting;
+                        № 4: quick, merge, heap)
+    selection.py       разбиение Ломуто и поиск статистики   (работа № 5)
 tests/                 модульные тесты unittest
-    test_selection.py  statistic и partition
-    test_arrays.py     shuffle
-    test_sorting.py    все семь сортировок
-    test_search.py     двоичный поиск и проверка упорядоченности
+    __init__.py        отмечает пакет
+    test_selection.py  statistic и partition                 (работа № 5)
+    test_arrays.py     shuffle                               (работа № 5)
+    test_sorting.py    все семь сортировок                   (работы № 3, № 4)
+    test_search.py     двоичный поиск и проверка порядка     (работа № 3)
+materials_for_defense/ материалы для подготовки к защите
+    ЛР4_код_и_объяснение.md   весь код ЛР4 с разбором
+    ЛР5_код_и_объяснение.md   весь код ЛР5 с разбором
 numbers.txt            пример данных для команды stats
 example.txt            пример массива для сортировок
 selection.txt          пример массива для select и shuffle
 tests.txt              набор тестов команд и таблица замеров времени
+проверка.py            автоматическая проверка всех команд
 README.md
 .gitignore
 ```
+
+### Как различать лабораторные в общем коде
+
+Требование методички — развивать **один** проект, а не заводить отдельную
+программу на каждую работу. Поэтому часть файлов общая, но внутри них
+есть заметные комментарии-разделители:
+
+```
+# ============================================================ ЛАБОРАТОРНАЯ
+# РАБОТА № 4: оптимальные сортировки (quick, merge, heap)
+```
+
+Такие разделители есть в `calc/sorting.py`, `calc/arrays.py`, `cli.py` и
+`mathtool.py`. По ним видно, что относится к работе № 3, а что к № 4 или
+№ 5.
+
+Файлы, которые целиком принадлежат одной работе:
+
+| Файл | Работа |
+|---|---|
+| `calc/equation.py` | № 1 |
+| `calc/stats.py`, `series.py`, `integration.py` | № 2 |
+| `calc/selection.py` | **№ 5** |
+| `tests/test_selection.py`, `tests/test_arrays.py` | **№ 5** |
+
+Подробный разбор каждой работы — в папке `materials_for_defense`.
+
+---
 
 ## Принципы устройства
 
@@ -108,18 +166,30 @@ README.md
 - Каждый показатель, ряд, подынтегральная функция и сортировка оформлены
   отдельной функцией; выбор между ними выполняется по таблице (`REPORT`,
   `FORMULAS`, `FUNCTIONS`, `METHODS`, `HANDLERS`), а не перечнем условий.
+  Добавление нового элемента — это функция плюс одна строка в таблице.
 - Циклы суммирования и интегрирования не зависят от формулы: формула
   передаётся им параметром.
 - Пределы из постановки задачи оформлены именованными константами в тех
   модулях, к которым относятся.
 - Коды возврата: 0 — успех, 1 — ошибка данных, чтения или записи,
   2 — ошибка в параметрах командной строки (её выдаёт `argparse`).
+- Сообщения об ошибках и время операций направляются в stderr, результаты
+  — в stdout. Поэтому перенаправление `> result.txt` сохранит только
+  результат.
 
-## Запуск
+---
 
-Команды выполняются из корня проекта — файлы данных открываются
-относительно текущего каталога:
+## Проверка
 
-```bash
-python mathtool.py --help
+```powershell
+# компиляция
+python -m compileall -q .
+
+# модульные тесты: ожидается "Ran 48 tests ... OK"
+python -m unittest discover -s tests -v
+
+# полная проверка команд: ожидается "все проверки пройдены успешно"
+python проверка.py
 ```
+
+Подробные тесты и таблица замеров времени — в `tests.txt`.
