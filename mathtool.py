@@ -1,7 +1,7 @@
 import math
 import sys
 import time
-from calc import equation, stats, series, integration, arrays, sorting, selection
+from calc import equation, stats, series, integration, arrays, sorting
 from cli import построить_разборщик
 
 
@@ -245,21 +245,6 @@ def обработать_search(args):
     return 0
 
 
-def обработать_select(args):
-    values = прочитать_массив(args.input)
-    значение = selection.statistic(values, args.rank, args.seed)
-    print(f"Значение порядковой статистики: {значение}")
-    return 0
-
-
-def обработать_shuffle(args):
-    values = прочитать_массив(args.input)
-    arrays.shuffle(values, args.seed)
-    вывести_массив(values, args.output)
-    print("Массив перемешан.")
-    return 0
-
-
 HANDLERS = {
     "solve": обработать_solve,
     "stats": обработать_stats,
@@ -268,8 +253,6 @@ HANDLERS = {
     "fill": обработать_fill,
     "sort": обработать_sort,
     "search": обработать_search,
-    "select": обработать_select,
-    "shuffle": обработать_shuffle,
 }
 
 

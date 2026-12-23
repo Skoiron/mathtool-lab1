@@ -153,38 +153,4 @@ def построить_разборщик():
         help="файл с массивом по возрастанию; без него ввод с клавиатуры",
     )
 
-    # команда select
-    select_parser = subparsers.add_parser(
-        "select",
-        help="поиск k-й порядковой статистики без полной сортировки",
-        allow_abbrev=False,
-    )
-    select_parser.add_argument(
-        "-k", "--rank",
-        type=int,
-        required=True,
-        help="номер статистики, от 1 до длины массива",
-    )
-    select_parser.add_argument(
-        "-i", "--input",
-        help="файл с исходным массивом; без него ввод с клавиатуры",
-    )
-    select_parser.add_argument("--seed", type=int, help="начальное значение генератора")
-
-    # команда shuffle
-    shuffle_parser = subparsers.add_parser(
-        "shuffle",
-        help="перемешивание массива",
-        allow_abbrev=False,
-    )
-    shuffle_parser.add_argument(
-        "-i", "--input",
-        help="файл с исходным массивом; без него ввод с клавиатуры",
-    )
-    shuffle_parser.add_argument("--seed", type=int, help="начальное значение генератора")
-    shuffle_parser.add_argument(
-        "-o", "--output",
-        help="файл для перемешанного массива; без него вывод на экран",
-    )
-
     return parser
