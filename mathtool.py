@@ -243,6 +243,20 @@ def обработать_search(args):
 
     print(f"Значение {args.value} имеет элемент с индексом {index + 1}.")
     return 0
+def обработать_select(args):
+    """Обработчик команды select."""
+    values = прочитать_массив(args.input)
+    значение = selection.statistic(values, args.rank, args.seed)
+    print(f"{args.rank}-я порядковая статистика: {значение}")
+    return 0
+
+
+def обработать_shuffle(args):
+    """Обработчик команды shuffle."""
+    values = прочитать_массив(args.input)
+    arrays.shuffle(values, args.seed)
+    вывести_массив(values, args.output)
+    return 0
 
 
 HANDLERS = {
@@ -253,6 +267,8 @@ HANDLERS = {
     "fill": обработать_fill,
     "sort": обработать_sort,
     "search": обработать_search,
+    "select": обработать_select,
+    "shuffle": обработать_shuffle,
 }
 
 
